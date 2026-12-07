@@ -78,6 +78,8 @@ La matriz en `docs\MATRIZ_CUMPLIMIENTO.md` es una guía de trazabilidad y no dem
 
 ## Despliegue en Railway
 
+El sistema está disponible en [Buffet Los Pavorreales](https://frontend-production-0d5ce4e7.up.railway.app). Los servicios de aplicación despliegan automáticamente desde `main` de [GitHub](https://github.com/airamhv/Buffet-pavorreales).
+
 El proyecto usa tres servicios en el mismo entorno de Railway. Confirma el plan, los créditos y el límite de uso de la cuenta antes de activarlos.
 
 | Servicio | Origen y directorio | Exposición |
@@ -99,7 +101,7 @@ Conecta los dos contenedores a la rama verificada de GitHub y deja habilitado el
 | Backend | `MYSQLDATABASE` | `${{MySQL.MYSQLDATABASE}}` |
 | Backend | `DEPLOY_DEMO_DATA` | `1` para un catálogo ficticio al inicializar una base vacía |
 | Frontend | `PORT` | `8080` |
-| Frontend | `BACKEND_UPSTREAM` | `${{Backend.RAILWAY_PRIVATE_DOMAIN}}:8080` |
+| Frontend | `BACKEND_UPSTREAM` | `backend.railway.internal:8080` en el proyecto actual. Para otra instalación, usa el DNS privado que Railway asigna al backend. |
 
 En **Backend → Settings → Deploy** configura `php spark deploy:database` como comando previo al despliegue. El comando importa el esquema compatible con MySQL en una base vacía y registra las migraciones de CodeIgniter. En los siguientes despliegues conserva las tablas y ejecuta las migraciones pendientes. Si la inicialización se interrumpe y deja un esquema incompleto, revisa la base antes de reintentar. Usa el respaldo privado para recuperación local y conserva los datos personales fuera del repositorio y del entorno de demostración.
 
@@ -117,6 +119,8 @@ unset buffet_password
 ```
 
 Inicia sesión por HTTPS y crea desde **Usuarios** una cuenta de tipo **Empleado** con otra contraseña aleatoria. Entrega ambos accesos por un canal privado. El catálogo de demostración no crea cuentas.
+
+En el despliegue actual las dos cuentas ya están creadas. Recupera sus contraseñas mediante el archivo cifrado entregado al responsable del entorno. En una base nueva, vuelve a ejecutar el procedimiento de acceso inicial.
 
 ### Pruebas y actualizaciones
 

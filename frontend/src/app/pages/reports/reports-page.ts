@@ -129,7 +129,10 @@ export class ReportsPage implements AfterViewInit, OnDestroy {
     const sheet = XLSX.utils.json_to_sheet(exportRows);
     const book = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(book, sheet, this.form.controls.tipo.value);
-    XLSX.writeFile(book, `reporte-${this.form.controls.tipo.value}-${this.todayIso()}.xlsx`);
+    const bytes = XLSX.write(book, { bookType: 'xlsx', type: 'array' });
+    this.downloadReport(new Blob([bytes], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    }), 'xlsx');
   }
 
   print(): void {
@@ -148,7 +151,18 @@ export class ReportsPage implements AfterViewInit, OnDestroy {
     doc.setTextColor(100);
     doc.text(`Periodo: ${this.form.controls.fecha_inicio.value} a ${this.form.controls.fecha_fin.value}`, 14, 25);
     autoTable(doc, { head: [columns.map(this.label)], body: this.rows().map(row => columns.map(key => this.display(row[key], key))), startY: 31, headStyles: { fillColor: [10, 133, 112] }, styles: { fontSize: 7 } });
-    doc.save(`reporte-${this.form.controls.tipo.value}-${this.todayIso()}.pdf`);
+    this.downloadReport(doc.output('blob'), 'pdf');
+  }
+
+  private downloadReport(file: Blob, extension: 'xlsx' | 'pdf'): void {
+    const url = URL.createObjectURL(file);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `reporte-${this.form.controls.tipo.value}-${this.todayIso()}.${extension}`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   private renderChart(): void {

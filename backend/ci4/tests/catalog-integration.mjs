@@ -17,7 +17,7 @@ async function login(username) {
     const response = await fetch(`${base}/${path}`, {
       method, headers, body: body === undefined ? undefined : JSON.stringify(body),
     });
-    const setCookie = response.headers.get('set-cookie');
+    const setCookie = response.headers.getSetCookie().at(-1);
     if (setCookie) cookie = setCookie.split(';')[0];
     return { status: response.status, body: await response.json() };
   }
