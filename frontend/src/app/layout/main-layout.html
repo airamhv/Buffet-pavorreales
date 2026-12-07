@@ -1,0 +1,35 @@
+<div class="app-layout">
+  <aside class="sidebar" [class.sidebar-open]="open()">
+    <a class="brand" routerLink="/dashboard">
+      <span><i class="bi bi-feather"></i></span>
+      <strong>Los Pavorreales<small>Administración</small></strong>
+    </a>
+    <nav>
+      @for (group of groups; track group) {
+        @if (itemsFor(group).length) {
+          <div class="menu-group"><small>{{ group }}</small>
+            @for (item of itemsFor(group); track item.route) {
+              <a [routerLink]="item.route" routerLinkActive="active" (click)="open.set(false)">
+                <i class="bi" [class]="item.icon"></i><span>{{ item.label }}</span>
+              </a>
+            }
+          </div>
+        }
+      }
+    </nav>
+    <div class="menu-group account-group"><small>Cuenta</small><button class="logout" (click)="logout()"><i class="bi bi-box-arrow-left"></i><span>Cerrar sesión</span></button></div>
+  </aside>
+  @if (open()) { <button class="backdrop" aria-label="Cerrar menú" (click)="open.set(false)"></button> }
+  <section class="workspace">
+    <header class="topbar">
+      <button class="menu-button" (click)="open.set(!open())" aria-label="Abrir menú"><i class="bi bi-list"></i></button>
+      <div class="top-title"><span class="status-dot"></span> Sistema operativo</div>
+      <div class="user-chip">
+        <span class="avatar">{{ (auth.user()?.usuario || '?').charAt(0).toUpperCase() }}</span>
+        <span><strong>{{ auth.user()?.usuario }}</strong><small>{{ auth.user()?.tipo_usuario }}</small></span>
+      </div>
+    </header>
+    <main class="content"><router-outlet /></main>
+    <footer>© {{ 2026 }} Buffet Los Pavorreales · Gestión integral</footer>
+  </section>
+</div>

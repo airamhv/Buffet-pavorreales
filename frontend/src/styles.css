@@ -1,0 +1,25 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+  --petrol: #123C40;
+  --peacock: #247B7B;
+  --blue: #24518A;
+  --gold: #C6A15B;
+  --cream: #F7F5ED;
+  --white: #FFFFFF;
+  --ink: #263238;
+  font-family: 'DM Sans', 'Segoe UI', sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body { margin: 0; background: var(--cream); color: var(--ink); font-family: 'DM Sans', 'Segoe UI', sans-serif; }
+button, input, select, textarea { font: inherit; }
+.btn { border-radius: .55rem; font-size: .82rem; font-weight: 600; padding: .58rem .9rem; }
+.btn-peacock { --bs-btn-color: #fff; --bs-btn-bg: #247B7B; --bs-btn-border-color: #247B7B; --bs-btn-hover-color: #fff; --bs-btn-hover-bg: #123C40; --bs-btn-hover-border-color: #123C40; --bs-btn-active-bg: #123C40; --bs-btn-active-border-color: #123C40; box-shadow: 0 3px 10px #247B7B28; }
+.form-control:focus,.form-select:focus { border-color: #247B7B; box-shadow: 0 0 0 .2rem #247B7B1c; }
+.swal2-popup { border-radius: 1rem !important; font-family: inherit; }
+.swal2-container { z-index: 11000 !important; }
+.swal2-confirm { background: #247B7B !important; }
+.app-layout .sidebar nav { flex: 1 1 auto; min-height: 0; }
+.app-layout .sidebar .account-group { flex: 0 0 auto; }

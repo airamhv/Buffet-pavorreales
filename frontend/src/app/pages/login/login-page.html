@@ -1,0 +1,38 @@
+<main class="login-shell">
+  <section class="login-visual">
+    <div class="feather"></div>
+    <div class="brand-mark"><i class="bi bi-feather"></i></div>
+    <p class="eyebrow">Sabor, servicio y distinción</p>
+    <h1>Buffet<br>Los Pavorreales</h1>
+    <p>Administración integral de restaurante.</p>
+  </section>
+  <section class="login-panel">
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <span class="small-title">BIENVENIDO</span>
+      <h2>Inicia sesión</h2>
+      <p class="text-muted mb-4">Ingresa tus credenciales para continuar.</p>
+      <label class="form-label" for="usuario">Usuario</label>
+      <div class="input-group mb-3">
+        <span class="input-group-text"><i class="bi bi-person"></i></span>
+        <input id="usuario" class="form-control" formControlName="usuario" autocomplete="username" placeholder="Tu usuario"
+          [class.is-invalid]="form.controls.usuario.touched && form.controls.usuario.invalid">
+      </div>
+      @if (form.controls.usuario.touched && form.controls.usuario.invalid) {
+        <div class="invalid-hint">El usuario debe tener entre 3 y 50 caracteres.</div>
+      }
+      <label class="form-label" for="contrasena">Contraseña</label>
+      <div class="input-group mb-2">
+        <span class="input-group-text"><i class="bi bi-lock"></i></span>
+        <input id="contrasena" type="password" class="form-control" formControlName="contrasena" autocomplete="current-password" placeholder="••••••••"
+          [class.is-invalid]="form.controls.contrasena.touched && form.controls.contrasena.invalid">
+      </div>
+      @if (form.controls.contrasena.touched && form.controls.contrasena.invalid) {
+        <div class="invalid-hint">La contraseña debe contener al menos 6 caracteres.</div>
+      }
+      <button class="btn btn-peacock w-100 mt-4" [disabled]="loading()">
+        @if (loading()) { <span class="spinner-border spinner-border-sm me-2"></span> }
+        Iniciar sesión <i class="bi bi-arrow-right ms-2"></i>
+      </button>
+    </form>
+  </section>
+</main>

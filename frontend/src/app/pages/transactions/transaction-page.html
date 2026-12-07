@@ -1,0 +1,44 @@
+<section class="page-head"><div><span class="page-icon"><i class="bi" [class]="isPurchase() ? 'bi-bag-check' : 'bi-receipt'"></i></span><div><p class="eyebrow">Flujo operativo</p><h1>{{ isPurchase() ? 'Compras' : 'Pedidos' }}</h1><p>{{ isPurchase() ? 'Recepción y control de mercancía.' : 'Comandas, consumo y preparación del servicio.' }}</p></div></div><button class="btn btn-peacock" (click)="openEditor()"><i class="bi bi-plus-lg me-2"></i>{{ isPurchase() ? 'Nueva compra' : 'Nuevo pedido' }}</button></section>
+<section class="card document-panel">
+  <header><strong>{{ transactions().length }} documentos</strong><button class="btn btn-sm btn-light" (click)="load()"><i class="bi bi-arrow-clockwise"></i></button></header>
+  @if (loading()) { <div class="empty"><span class="spinner-border"></span></div> }
+  @else if (!transactions().length) { <div class="empty"><i class="bi bi-inbox"></i><h3>Sin {{ isPurchase() ? 'compras' : 'pedidos' }}</h3><p>El historial aparecerá aquí.</p></div> }
+  @else {
+    <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Folio</th><th>{{ isPurchase() ? 'Proveedor' : 'Cliente / Mesa' }}</th><th>Fecha</th><th>Estado</th><th>Total</th><th></th></tr></thead><tbody>
+      @for(row of transactions(); track id(row)) {
+        <tr><td><strong>#{{ id(row) }}</strong></td><td>{{ isPurchase() ? (row['nombre_proveedor'] || 'Proveedor no disponible') : (row['cliente'] || 'Consumidor general') + ' · Mesa ' + (row['numero_mesa'] || '—') }}</td><td>{{ row['fecha'] || '—' }} {{ row['hora'] || '' }}</td><td><span class="status" [class]="'status ' + row['estado']">{{ row['estado'] || 'Pendiente' }}</span></td><td><strong>{{ money(row['total']) }}</strong></td><td><div class="actions"><button class="btn btn-sm btn-outline-primary" title="Ver detalle" (click)="detail(row)"><i class="bi bi-eye"></i></button>@if(nextAction(row); as next){<button class="btn btn-sm btn-outline-success" [title]="actionLabel(next)" (click)="action(row, next)"><i class="bi bi-check2"></i></button>}@if(canCancel(row)){<button class="btn btn-sm btn-outline-danger" title="Cancelar" (click)="action(row, 'cancelar')"><i class="bi bi-x-lg"></i></button>}</div></td></tr>
+      }
+    </tbody></table></div>
+  }
+</section>
+
+@if(editorOpen()) {
+  <div class="overlay"><section class="document-editor">
+    <header><div><small>{{ isPurchase() ? 'NUEVA COMPRA' : 'NUEVO PEDIDO' }}</small><h2>Composición del documento</h2></div><button class="btn-close" (click)="editorOpen.set(false)"></button></header>
+    <form [formGroup]="form" (ngSubmit)="save()">
+      <div class="editor-body">
+        <div class="document-fields">
+          @if(isPurchase()) {
+            <label>Proveedor<div class="input-group relation-search mb-2"><span class="input-group-text"><i class="bi bi-search"></i></span><input class="form-control" type="search" placeholder="Buscar proveedor…" (input)="setSelectorSearch('proveedor', $any($event.target).value)"></div><select class="form-select" formControlName="id_proveedor" required><option [ngValue]="null">Seleccione proveedor…</option>@for(s of supplierRows(); track s['id_proveedor']) {<option [ngValue]="s['id_proveedor']">{{ s['nombre_proveedor'] }} · {{ s['telefono'] }}</option>}</select></label>
+            <label>Fecha<input class="form-control" type="date" formControlName="fecha" required></label>
+          } @else {
+            <label>Cliente<div class="input-group relation-search mb-2"><span class="input-group-text"><i class="bi bi-search"></i></span><input class="form-control" type="search" placeholder="Nombre, correo o teléfono…" (input)="setSelectorSearch('cliente', $any($event.target).value)"></div><select class="form-select" formControlName="id_cliente"><option [ngValue]="null">Consumidor general</option>@for(c of clientRows(); track c['id_cliente']) {<option [ngValue]="c['id_cliente']">{{ clientLabel(c) }}</option>}</select></label>
+            <label>Mesa<div class="input-group relation-search mb-2"><span class="input-group-text"><i class="bi bi-search"></i></span><input class="form-control" type="search" placeholder="Buscar por número o estado…" (input)="setSelectorSearch('mesa', $any($event.target).value)"></div><select class="form-select" formControlName="id_mesa" required><option [ngValue]="null">Seleccione una mesa…</option>@for(t of tableRows(); track t['id_mesa']) {<option [ngValue]="t['id_mesa']">Mesa {{ t['numero_mesa'] }} · {{ t['capacidad'] }} personas · {{ t['estado'] }}</option>}</select></label>
+          }
+        </div>
+        <div class="cart-builder">
+          <h3>Agregar producto</h3>
+          <div class="product-search input-group mb-2"><span class="input-group-text"><i class="bi bi-search"></i></span><input class="form-control" type="search" placeholder="Buscar producto por nombre o categoría…" (input)="setSelectorSearch('producto', $any($event.target).value)"></div>
+          <div class="item-controls"><select class="form-select" formControlName="id_producto" (change)="selectProduct()"><option [ngValue]="null">Seleccione un producto…</option>@for(p of productRows(); track p.id_producto) {<option [ngValue]="p.id_producto">{{ p.nombre_producto }} · {{ p.nombre_categoria || 'Sin categoría' }} · {{ money(p.precio) }}</option>}</select><input class="form-control" type="number" formControlName="cantidad" min="1" step="1" aria-label="Cantidad">@if(isPurchase()){<input class="form-control" type="number" formControlName="precio_unitario" min=".01" step=".01" aria-label="Costo unitario">}<button type="button" class="btn btn-peacock" (click)="addItem()"><i class="bi bi-plus-lg"></i></button></div>
+        </div>
+        <div class="cart-list">
+          @for(item of cart(); track item.id_producto) {
+            <div class="cart-row"><div><strong>{{ item.nombre_producto }}</strong><small>{{ money(item.precio_unitario) }} c/u</small></div><div class="quantity"><button type="button" (click)="updateQuantity(item,-1)">−</button><span>{{ item.cantidad }}</span><button type="button" (click)="updateQuantity(item,1)">+</button></div><strong>{{ money(item.subtotal) }}</strong><button type="button" class="remove" (click)="removeItem(item.id_producto)"><i class="bi bi-trash"></i></button></div>
+          } @empty { <div class="cart-empty"><i class="bi bi-cart3"></i><p>Agregue productos al carrito</p></div> }
+        </div>
+        <div class="notes-totals"><div class="document-note"><i class="bi bi-info-circle me-2"></i>{{ isPurchase() ? 'La compra se recibirá después con la acción Completar.' : 'El precio y el total se calculan en el backend con el precio vigente.' }}</div><div class="totals"><div>Referencia visual <strong>{{ money(subtotal()) }}</strong></div><div class="grand-total">Total {{ isPurchase() ? 'de compra' : 'estimado' }} <strong>{{ money(total()) }}</strong></div></div></div>
+      </div>
+      <footer><button type="button" class="btn btn-light" (click)="editorOpen.set(false)">Cancelar</button><button class="btn btn-peacock" [disabled]="saving()">{{ saving() ? 'Guardando…' : 'Guardar documento' }} <i class="bi bi-check2 ms-2"></i></button></footer>
+    </form>
+  </section></div>
+}
